@@ -1,0 +1,9 @@
+{
+  "appId": "com.moonarcher.titanfallnight",
+  "appName": "Moon Archer",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  }
+}

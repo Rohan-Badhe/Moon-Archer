@@ -1,0 +1,17 @@
+{
+  "name": "moon-archer-titanfall-night",
+  "version": "1.0.0",
+  "description": "Moon Archer: Titanfall Night — 3D boss-rush action game",
+  "scripts": {
+    "cap:add": "npx cap add android",
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  }
+}
