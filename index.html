@@ -12,7 +12,7 @@
 <title>Moon Archer: Titanfall Night</title>
 <style>
 *{margin:0;box-sizing:border-box}
-body{height:100vh;height:100dvh;overflow:hidden;background:#000;color:#fff;font:bold 1rem Georgia,serif;touch-action:none;user-select:none}
+body{height:100vh;height:100dvh;overflow:hidden;background:#000;color:#fff;font:bold 1rem Georgia,serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 canvas{display:block}
 #fx{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,#0000 55%,#000c 100%)}
 #red{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 120px 40px #c00}
@@ -24,8 +24,13 @@ s{display:block;height:100%;width:100%;transition:width .15s}
 #me{width:min(34%,260px);margin-top:6px}#hp{background:linear-gradient(#7cf5e2,#12877c)}#power{width:0;background:#ffd95c}
 #lvl,#score{font-size:.8rem;opacity:.85}
 #msg{position:fixed;top:24%;left:0;right:0;text-align:center;font-size:1.7rem;color:#ffd95c;text-shadow:0 0 12px #000,0 2px 4px #000;pointer-events:none;padding:0 10px}
-nav{position:fixed;bottom:10px;left:0;right:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 8px}
-button{font:inherit;color:#fff;background:#000b;border:2px solid #fff7;border-radius:10px;padding:10px 16px;cursor:pointer;touch-action:none}
+nav{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 max(14px,env(safe-area-inset-left)) 0 max(14px,env(safe-area-inset-right));pointer-events:none}
+.pad{display:flex;gap:10px;pointer-events:auto}
+.pad-act{display:grid;grid-template-columns:1fr 1fr;gap:8px;pointer-events:auto}
+button{font:inherit;color:#fff;background:#000b;border:2px solid #fff7;border-radius:12px;padding:12px 16px;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;transition:transform .06s,background .08s,border-color .08s}
+button.active{transform:scale(.93);background:#1f7f7acc;border-color:#7cf5e2;box-shadow:0 0 12px #7cf5e288}
+.pad button{min-width:64px;min-height:60px;font-size:1.3rem}
+.pad-act button{min-width:74px;min-height:48px;font-size:.9rem}
 button.wait{opacity:.35}
 #pause{position:fixed;top:62px;right:12px;padding:6px 12px}
 #muteBtn{position:fixed;top:62px;right:56px;padding:6px 10px}
@@ -34,7 +39,7 @@ button.wait{opacity:.35}
 #panel{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;background:#000c;padding:20px;line-height:1.5;overflow:auto}
 #panel[hidden]{display:none}
 h1{font-size:2rem;letter-spacing:.06em}
-@media(max-width:520px){nav button{padding:12px 10px;font-size:.85rem}#panel{font-size:.9rem}#me{width:45%}}
+@media(max-width:520px){.pad button{min-width:56px;min-height:54px}.pad-act button{min-width:66px;min-height:44px;font-size:.82rem;padding:8px 10px}#panel{font-size:.9rem}#me{width:45%}}
 </style>
 </head>
 <body>
@@ -46,7 +51,10 @@ h1{font-size:2rem;letter-spacing:.06em}
 <div id="msg"></div>
 <button id="muteBtn" aria-label="Mute">🔊</button>
 <button id="pause" aria-label="Pause">II</button>
-<nav><button data-k="left">◀</button><button data-k="right">▶</button><button data-k="dash">Dash</button><button data-k="shoot">Shoot</button><button data-k="shield">Shield</button><button data-k="super">Super</button></nav>
+<nav>
+ <div class="pad"><button data-k="left">◀</button><button data-k="right">▶</button></div>
+ <div class="pad-act"><button data-k="dash">Dash</button><button data-k="shield">Shield</button><button data-k="shoot">Shoot</button><button data-k="super">Super</button></div>
+</nav>
 <div id="panel">
  <h1 id="title">Moon Archer</h1>
  <p id="help">Move: A and D. Shoot: hold Space. Dash: Shift. Shield: S. Super arrow: W.<br>Pause: P. Mute: M.<br><br>
@@ -493,8 +501,10 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>held[KEYS[e.key.toLowerCase()]]=false);
 document.querySelectorAll('nav button').forEach(b=>{
- b.onpointerdown=e=>{e.preventDefault();held[b.dataset.k]=true;act(b.dataset.k);};
- b.onpointerup=b.onpointerleave=b.onpointercancel=()=>held[b.dataset.k]=false;
+ const k=b.dataset.k,ptrs=new Set();
+ const release=e=>{ptrs.delete(e.pointerId);if(!ptrs.size){held[k]=false;b.classList.remove('active');}};
+ b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(_){}ptrs.add(e.pointerId);held[k]=true;b.classList.add('active');act(k);};
+ b.onpointerup=release;b.onpointercancel=release;b.onlostpointercapture=release;
  b.oncontextmenu=e=>e.preventDefault();
 });
 
